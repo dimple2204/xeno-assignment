@@ -1,0 +1,17 @@
+{
+  "name": "xeno-assignment",
+  "version": "1.0.0",
+  "description": "Xeno Shopify Analytics Dashboard",
+  "scripts": {
+    "build": "cd xeno-dashboard && npm run build",
+    "dev": "cd xeno-dashboard && npm run dev",
+    "start": "cd xeno-dashboard && npm run preview"
+  },
+  "dependencies": {
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id         String    @id @default(uuid())
+  name       String
+  createdAt  DateTime  @default(now())
+  shops      Shop[]
+  customers  Customer[]
+  products   Product[]
+  orders     Order[]
+  events     Event[]
+  users      User[]    // New relation to users
+}
+
+model Shop {
+  id         String    @id @default(uuid())
+  tenantId   String
+  shopDomain String
+  createdAt  DateTime  @default(now())
+  tenant     Tenant    @relation(fields: [tenantId], references: [id])
+  customers  Customer[]
+  products   Product[]
+  orders     Order[]
+  events     Event[]
+}
+
+model Customer {
+  id             String   @id @default(uuid())
+  tenantId       String
+  shopId         String
+  shopCustomerId String
+  email          String?
+  firstName      String?
+  lastName       String?
+  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+  shop           Shop     @relation(fields: [shopId], references: [id])
+  orders         Order[]
+
+  @@unique([shopId, shopCustomerId])
+}
+
+model Product {
+  id            String   @id @default(uuid())
+  tenantId      String
+  shopId        String
+  shopProductId String
+  title         String?
+  priceCents    BigInt?
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  shop          Shop     @relation(fields: [shopId], references: [id])
+
+  @@unique([shopId, shopProductId])
+}
+
+model Order {
+  id               String    @id @default(uuid())
+  tenantId         String
+  shopId           String
+  shopOrderId      String
+  customerId       String?
+  totalAmountCents BigInt    @default(0)
+  currency         String?
+  createdAt        DateTime? @default(now())
+  tenant           Tenant    @relation(fields: [tenantId], references: [id])
+  shop             Shop      @relation(fields: [shopId], references: [id])
+  customer         Customer? @relation(fields: [customerId], references: [id])
+
+  @@unique([shopId, shopOrderId])
+}
+
+model Event {
+  id        String   @id @default(uuid())
+  tenantId  String
+  shopId    String
+  type      String
+  payload   Json?
+  createdAt DateTime @default(now())
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  shop      Shop     @relation(fields: [shopId], references: [id])
+}
+
+// ================================
+// New User Model for Authentication
+// ================================
+model User {
+  id        String   @id @default(uuid())
+  tenantId  String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
